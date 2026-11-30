@@ -19,6 +19,9 @@ mingw32-make CC=gcc -j5 && dir glob.dll
 
 You may define `LIBSASS_INCLUDE_DIR` and `LIBSASS_LIBRARY_DIR` separately!
 
+To run the native glob regression, configure with `-DBUILD_TESTING=ON`,
+build the `test_entry_copy` target, and run `ctest` in the build directory.
+
 ## Examples
 
 ```sass

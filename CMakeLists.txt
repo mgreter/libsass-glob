@@ -2,6 +2,9 @@ CMAKE_MINIMUM_REQUIRED (VERSION 2.6)
 
 project(glob CXX)
 
+set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 set(CMAKE_MACOSX_RPATH 1)
 
 if (MINGW)
@@ -37,6 +40,12 @@ find_library(SASS_LIBRARY NAMES sass
 
 add_library(glob SHARED vendor/FS.cpp src/glob.cpp)
 target_link_libraries(glob LINK_PUBLIC sass)
+
+if(BUILD_TESTING)
+    enable_testing()
+    add_executable(test_entry_copy test/test_entry_copy.cpp vendor/FS.cpp)
+    add_test(NAME test_entry_copy COMMAND test_entry_copy "${CMAKE_CURRENT_SOURCE_DIR}/test/basic/lib*.scss")
+endif()
 
 # errors wrongly sometimes?
 # if(NOT SASS_LIBRARY)

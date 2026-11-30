@@ -59,6 +59,11 @@ namespace FS {
 			{ };
 
 		public:
+			Entry(const Entry&) = delete;
+			Entry& operator=(const Entry&) = delete;
+			Entry(Entry&&) = delete;
+			Entry& operator=(Entry&&) = delete;
+
 			// Deconstructor
 			~Entry ()
 			{
@@ -69,34 +74,10 @@ namespace FS {
 			}
 
 		public:
-			bool operator<(Entry rhs) const
+			bool operator<(const Entry& rhs) const
 			{
 				return name < rhs.name;
 			}
-
-		public:
-			// copy constructor
-			/* Entry(const Entry& entry) :
-				matched(entry.matched),
-				directory(entry.directory),
-				loaded(entry.loaded),
-				fetched(entry.fetched),
-				parent(entry.parent),
-				name(entry.name),
-				entries(entry.entries)
-			{ }; */
-			// default assignment operator
-			/* Entry& operator=(const Entry& rhs)
-			{
-				this->name = rhs.name;
-				this->entries = rhs.entries;
-				this->matched = rhs.matched;
-				this->directory = rhs.directory;
-				this->loaded = rhs.loaded;
-				this->fetched = rhs.fetched;
-				this->parent = rhs.parent;
-				return *this;
-			} */
 
 		public:
 			// test if node is a directory
