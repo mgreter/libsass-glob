@@ -4,94 +4,54 @@
 
 namespace FS {
 
-	// implementation for asterisk matching
-	// http://stackoverflow.com/q/30823596/1550314
-	// not sure if this work 100% correctly with backtracking
-	// but good starting point to add more pattern matchings
+	/*
+	 * Asterisk matching adapted from Linux lib/glob.c:
+	 * https://github.com/torvalds/linux/blob/0a6070839b1ef276d5b05bedfb787743e140fb17/lib/glob.c
+	 * The upstream code is dual-licensed (GPL-2.0 OR MIT); this adaptation
+	 * uses the MIT option. Copyright belongs to the Linux kernel contributors.
+	 *
+	 * Permission is hereby granted, free of charge, to any person obtaining a
+	 * copy of this software and associated documentation files (the "Software"),
+	 * to deal in the Software without restriction, including without limitation
+	 * the rights to use, copy, modify, merge, publish, distribute, sublicense,
+	 * and/or sell copies of the Software, and to permit persons to whom the
+	 * Software is furnished to do so, subject to the following conditions:
+	 *
+	 * The above copyright notice and this permission notice shall be included in
+	 * all copies or substantial portions of the Software.
+	 *
+	 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+	 * OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+	 * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+	 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+	 * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+	 * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+	 * DEALINGS IN THE SOFTWARE.
+	 */
 	bool pmatch(const std::string& text, const std::string& pattern)
 	{
-
-		// naked asterisk pattern does not match these
 		if (pattern == "" && text == "/") return true;
-		if (pattern == "*" && text[0] == '.') return false;
-		if (pattern == "*" && text[0] == '$') return false;
-		if (pattern == "*") return text != "." && text != "..";
+		if (pattern == "*" && !text.empty() && (text[0] == '.' || text[0] == '$'))
+			return false;
 
-		// get iterators for pattern and for entry name
-		std::string::const_iterator pat = pattern.begin();
-		std::string::const_iterator pat_end = pattern.end();
-		std::string::const_iterator it = text.begin();
-		std::string::const_iterator end = text.end();
-
-		// loop until both iterators are done
-		while (it != end && pat != pat_end)
-		{
-			// get the current char
-			const char c = *pat;
-			// matches pattern
-			if (*it == c)
-			{
-				// forward
-				++it;
+		std::size_t pat = 0, pos = 0;
+		std::size_t back_pat = std::string::npos, back_pos = 0;
+		while (pos < text.size()) {
+			if (pat < pattern.size() && pattern[pat] == '*') {
+				back_pat = ++pat;
+				back_pos = pos;
+			} else if (pat < pattern.size() && pattern[pat] == text[pos]) {
 				++pat;
+				++pos;
+			} else if (back_pat != std::string::npos) {
+				pat = back_pat;
+				pos = ++back_pos;
+			} else {
+				return false;
 			}
-			// wildcard goes into inner loop
-			else if (c == '*')
-			{
-				// forward pattern
-				++pat;
-				// consume the rest
-				if (pat == pat_end)
-				{
-					// we matched
-					return true;
-				}
-				// store the trackback pointer
-				std::string::const_iterator save = pat;
-				// number to determine best match
-				std::size_t matched_chars = 0;
-				// inner loop (same abort condition)
-				while (it != end && pat != pat_end)
-				{
-					// matches pattern
-					if (*it == *pat)
-					{
-						// forward
-						++it;
-						++pat;
-						// acount match
-						++matched_chars;
-						// the pattern is exhausted, but the
-						// string is not matched, so back up!
-						if (pat == pat_end && it != end)
-						{
-							pat = save;
-							matched_chars = 0;
-							// Check for an overlap and back up
-							// the input iterator if necessary
-							std::size_t d1 = std::distance(it, end);
-							std::size_t d2 = std::distance(pat, pat_end);
-							if (d2 > d1) it -= (d2 - d1);
-						}
-					}
-					else if (*pat == '*')
-					{
-						break;
-					}
-					else
-					{
-						if (pat == save) ++it;
-						pat = save;
-						matched_chars = 0;
-					}
-				}
-			}
-			else break;
 		}
-		// trailing wildcard allowed
-		while(*pat == '*') ++pat;
-		// check if we matched completely
-		return it == end && pat == pat_end;
+		while (pat < pattern.size() && pattern[pat] == '*') ++pat;
+		return pat == pattern.size();
 	}
 	// EO pmatch
 

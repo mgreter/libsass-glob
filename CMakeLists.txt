@@ -45,6 +45,8 @@ if(BUILD_TESTING)
     enable_testing()
     add_executable(test_entry_copy test/test_entry_copy.cpp vendor/FS.cpp)
     add_test(NAME test_entry_copy COMMAND test_entry_copy "${CMAKE_CURRENT_SOURCE_DIR}/test/basic/lib*.scss")
+    add_executable(test_match test/test_match.cpp vendor/FS.cpp)
+    add_test(NAME test_match COMMAND test_match)
 endif()
 
 # errors wrongly sometimes?

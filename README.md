@@ -19,8 +19,9 @@ mingw32-make CC=gcc -j5 && dir glob.dll
 
 You may define `LIBSASS_INCLUDE_DIR` and `LIBSASS_LIBRARY_DIR` separately!
 
-To run the native glob regression, configure with `-DBUILD_TESTING=ON`,
-build the `test_entry_copy` target, and run `ctest` in the build directory.
+To run the native glob regressions, configure with `-DBUILD_TESTING=ON`,
+build the `test_entry_copy` and `test_match` targets, and run `ctest` in the
+build directory.
 
 ## Examples
 
@@ -30,6 +31,10 @@ build the `test_entry_copy` target, and run `ctest` in the build directory.
 ```
 
 Only globstar (`**`) and asterisk (`*`) wildcards are supported so far.
+`?` and character classes are treated literally. A bare `*` and recursive
+`**` skip dot- and dollar-prefixed names; other patterns can match them.
+The asterisk matcher uses the Linux glob backtracking approach with these
+plugin-specific rules.
 
 ## Caveats
 
